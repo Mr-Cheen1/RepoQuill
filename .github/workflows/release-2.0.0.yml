@@ -28,7 +28,7 @@ jobs:
           fi
           file=RepoQuill-2.0.0.vsix
           for asset in "$file" SHA256SUMS; do
-            gh api "repos/$GITHUB_REPOSITORY/contents/downloads/$asset?ref=$REV" -H "Accept: application/vnd.github.raw+json" > "$asset"
+            curl --fail --silent --show-error --retry 3 --output "$asset" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$REV/downloads/$asset"
           done
           grep -Fx 'e228e515ab08f2453d32ed17ca2942e17f7c34dafb52a6149141579aff8dfb8a  RepoQuill-2.0.0.vsix' SHA256SUMS
           sha256sum --check SHA256SUMS
