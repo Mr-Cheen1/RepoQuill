@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Mr-Cheen1/RepoQuill/raw/refs/heads/main/downloads/RepoQuill-2.0.0.vsix">Скачать VSIX 2.0.0</a></strong> ·
+  <strong><a href="https://github.com/Mr-Cheen1/RepoQuill/releases/download/v2.0.0/RepoQuill-2.0.0.vsix">Скачать VSIX 2.0.0</a></strong> ·
+  <a href="https://github.com/Mr-Cheen1/RepoQuill/releases/tag/v2.0.0">Релиз</a> ·
   <a href="#install">Первая установка</a> ·
   <a href="#update">Обновление</a> ·
   <a href="extension/CHANGELOG.md">Что нового</a>
@@ -27,7 +28,7 @@
 
 ## Первая установка
 
-1. [Скачайте RepoQuill-2.0.0.vsix](https://github.com/Mr-Cheen1/RepoQuill/raw/refs/heads/main/downloads/RepoQuill-2.0.0.vsix).
+1. [Скачайте RepoQuill-2.0.0.vsix](https://github.com/Mr-Cheen1/RepoQuill/releases/download/v2.0.0/RepoQuill-2.0.0.vsix).
 2. В настольном Cursor для Windows нажмите `Ctrl + Shift + P`, выберите **Extensions: Install from VSIX…** и укажите скачанный файл.
 3. В уведомлении нажмите **Включить RepoQuill**. Если уведомления нет, выполните **RepoQuill: Включить кнопку в чате** через палитру команд.
 4. Полностью закройте Cursor, включая значок в трее, и запустите снова.
@@ -112,11 +113,13 @@ customer-data/
 
 ## Проверка и сборка
 
-[Контрольная сумма SHA-256](downloads/SHA256SUMS) относится к готовому пакету из этого репозитория. Сверить её в PowerShell можно из папки со скачанным файлом.
+[Контрольная сумма SHA-256](https://github.com/Mr-Cheen1/RepoQuill/releases/download/v2.0.0/SHA256SUMS) относится к готовому пакету из этого репозитория. Сверить её в PowerShell можно из папки со скачанным файлом.
 
 ```powershell
 Get-FileHash .\RepoQuill-2.0.0.vsix -Algorithm SHA256
 ```
+
+Резервная ссылка на [этот же пакет в репозитории](downloads/RepoQuill-2.0.0.vsix?raw=true).
 
 Исходники расширения находятся в [extension](extension/). Для проверки и локальной сборки из корня репозитория использовались Node.js 24 и `@vscode/vsce` 4.1.1.
 

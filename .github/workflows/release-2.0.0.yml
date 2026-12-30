@@ -45,3 +45,14 @@ jobs:
           [Инструкция и проверка SHA-256](https://github.com/Mr-Cheen1/RepoQuill#install)
           NOTES
           gh release create v2.0.0 "$file" SHA256SUMS --target "$REV" --repo "$GITHUB_REPOSITORY" --latest --title 'RepoQuill 2.0.0' --notes-file notes.md
+      - name: Check both public downloads without authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public
+          cd public
+          for asset in RepoQuill-2.0.0.vsix SHA256SUMS; do
+            curl --fail --silent --show-error --location --retry 3 --retry-all-errors --output "$asset" "https://github.com/Mr-Cheen1/RepoQuill/releases/download/v2.0.0/$asset"
+          done
+          echo '2d404de2273448f847ea7c707760dc4008685727aabb2afe8d968958fec361af  SHA256SUMS' | sha256sum --check
+          sha256sum --check SHA256SUMS
