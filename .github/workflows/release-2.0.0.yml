@@ -1,0 +1,47 @@
+name: Publish RepoQuill 2.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-2.0.0.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency: repoquill-release-2-0-0
+
+jobs:
+  publish:
+    if: github.repository == 'Mr-Cheen1/RepoQuill' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the packaged VSIX and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REV: '02f78ea59f988e4e6df0c0d91325b4972e8cefa0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v2.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v2.0.0 already exists."
+            exit 0
+          fi
+          file=RepoQuill-2.0.0.vsix
+          for asset in "$file" SHA256SUMS; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/downloads/$asset?ref=$REV" -H "Accept: application/vnd.github.raw+json" > "$asset"
+          done
+          grep -Fx 'e228e515ab08f2453d32ed17ca2942e17f7c34dafb52a6149141579aff8dfb8a  RepoQuill-2.0.0.vsix' SHA256SUMS
+          sha256sum --check SHA256SUMS
+          cat > notes.md <<'NOTES'
+          **RepoQuill для Cursor на Windows** улучшает черновик прямо в поле чата. Подходящие фрагменты проекта можно проверить перед отправкой модели.
+
+          1. Скачайте **RepoQuill-2.0.0.vsix** в разделе **Assets**.
+          2. В Cursor нажмите **Ctrl + Shift + P** → **Extensions: Install from VSIX…** и выберите файл.
+          3. Подтвердите **Включить RepoQuill** и полностью перезапустите Cursor.
+          4. Нажмите правой кнопкой мыши на ✨ рядом со скрепкой и настройте свою модель и ключ API.
+
+          При переходе с 1.x сначала отключите старую сборку. Подключение кнопки меняет файлы интерфейса Cursor после подтверждения. Перед удалением выполните **RepoQuill: Отключить кнопку в чате**.
+
+          [Инструкция и проверка SHA-256](https://github.com/Mr-Cheen1/RepoQuill#install)
+          NOTES
+          gh release create v2.0.0 "$file" SHA256SUMS --target "$REV" --repo "$GITHUB_REPOSITORY" --latest --title 'RepoQuill 2.0.0' --notes-file notes.md
