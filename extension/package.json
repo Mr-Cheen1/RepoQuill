@@ -1,9 +1,9 @@
 {
-  "name": "promptspark-ru",
+  "name": "repoquill",
   "displayName": "RepoQuill",
   "description": "Улучшение промптов в чате Cursor для Windows. Выбор файлов проекта, предпросмотр, отмена и русский интерфейс.",
-  "version": "1.5.0",
-  "publisher": "local-ru",
+  "version": "2.0.0",
+  "publisher": "mr-cheen1",
   "private": true,
   "license": "MIT",
   "icon": "media/icon.png",
@@ -23,7 +23,6 @@
   ],
   "keywords": [
     "cursor",
-    "promptspark",
     "russian",
     "prompt",
     "composer",
@@ -37,7 +36,7 @@
   "main": "./extension.js",
   "files": [
     "extension.js",
-    "promptspark.js",
+    "repoquill.js",
     "proxy-server.cjs",
     "media/*.png",
     "LICENSE.txt",
@@ -45,24 +44,26 @@
     "CHANGELOG.md",
     "project.cjs",
     "ignore.cjs",
-    "LICENSE-ignore.txt"
+    "LICENSE-ignore.txt",
+    "integration.cjs",
+    "compat.cjs"
   ],
   "contributes": {
     "commands": [
       {
-        "command": "promptsparkRU.enable",
+        "command": "repoquill.enable",
         "category": "RepoQuill",
-        "title": "Включить"
+        "title": "Включить кнопку в чате"
       },
       {
-        "command": "promptsparkRU.update",
+        "command": "repoquill.update",
         "category": "RepoQuill",
-        "title": "Применить обновление"
+        "title": "Обновить кнопку в чате"
       },
       {
-        "command": "promptsparkRU.restore",
+        "command": "repoquill.disable",
         "category": "RepoQuill",
-        "title": "Вернуть исходный интерфейс"
+        "title": "Отключить кнопку в чате"
       }
     ]
   },

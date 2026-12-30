@@ -1,13 +1,13 @@
 /*
-@prompt-spark-script
+@repoquill-script
 name: RepoQuill
 description: Улучшение промпта в чате Cursor и возврат исходного текста.
-version: 1.5.0
-author: RepoQuill contributors. Based on PromptSpark (MIT).
+version: 2.0.0
+author: RepoQuill contributors. See LICENSE.txt for notices.
 */
 
 (() => {
-  const SCRIPT_VERSION = "1.5.0";
+  const SCRIPT_VERSION = "2.0.0";
   const API_KEY = "__codexPlusPromptOptimize";
   const MARKET_ID = "prompt-optimize";
   const BRIDGE_KEY = "__codexSessionDeleteBridge";
@@ -21,7 +21,7 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
   const PANEL_ATTR = "data-codex-prompt-optimize-panel";
   const TOAST_ATTR = "data-codex-prompt-optimize-toast";
   const FLOAT_HOST_ATTR = "data-codex-prompt-optimize-float";
-  const SETTINGS_KEY = "promptSparkRU.settings.v1";
+  const SETTINGS_KEY = "repoquill.settings.v1";
   const LEGACY_SETTINGS_KEY = "codexPlusPromptOptimize.settings.v1";
   let HOST = "cursor";
   const DRAFT_THREAD_ID = "__draft__";
@@ -186,6 +186,7 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
   function loadSettings() {
     try {
       let raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) raw = localStorage.getItem("promptSparkRU.settings.v1");
       if (!raw) raw = localStorage.getItem("promptOptimize.settings.v1") || localStorage.getItem(LEGACY_SETTINGS_KEY);
       if (!raw) return defaultSettings();
       const parsed = JSON.parse(raw);
@@ -1475,7 +1476,7 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
         from { transform: rotate(0deg); }
         to { transform: rotate(360deg); }
       }
-/* PromptSpark — injected after base styles */
+/* RepoQuill interface */
 
 [${BUTTON_ATTR}] {
   display: inline-flex !important;
@@ -3786,7 +3787,7 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
     if (!placeButtonBefore(button,mount,before)) return;
     syncButtonChrome(button,mount);
     let showQuick = false;
-    try { showQuick = localStorage.getItem("promptSparkRU.showCommand") === "1"; } catch (_) {}
+    try { showQuick = (localStorage.getItem("repoquill.showCommand") ?? localStorage.getItem("promptSparkRU.showCommand")) === "1"; } catch (_) {}
     if (showQuick) {
       const cont = placeContinueBeforeSparkle(button);
       if (cont) syncContinueChrome(cont,mount);
@@ -3908,8 +3909,8 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
 
   // Pair this editor instance with one of the local hosts belonging to this installation.
   // An unrelated listener must never receive draft text, API keys or a context request.
-  const PS_PAIR = "__PSRU_LOCAL_KEY__";
-  const PS_CONNECTED = /^[0-9a-f]{64}$/.test(PS_PAIR);
+  const RQ_PAIR = "__REPOQUILL_LOCAL_KEY__";
+  const RQ_CONNECTED = /^[0-9a-f]{64}$/.test(RQ_PAIR);
   let pairedPort=37842;
   let verifyingKey;
   function bytesFromHex(s) {
@@ -3923,16 +3924,16 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
     const timer=setTimeout(abort,timeout);
     try {
       if(signal?.aborted)return null;
-      if(!PS_CONNECTED)return null;
+      if(!RQ_CONNECTED)return null;
       const bytes=window.crypto.getRandomValues(new Uint8Array(16));
       const nonce=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
       const res=await fetch(base+"/health?challenge="+nonce,{signal:c.signal,cache:"no-store",redirect:"error",credentials:"omit"});
       if(!res.ok)return null;
       const data=await res.json();
-      if(data?.service!=="promptspark-ru" || data.build!==SCRIPT_VERSION || !data.focused ||
+      if(data?.service!=="repoquill" || data.build!==SCRIPT_VERSION || !data.focused ||
           !/^[0-9a-f]{64}$/.test(data.proof || ""))return null;
       const codec=new TextEncoder();
-      if(!verifyingKey)verifyingKey=await crypto.subtle.importKey("raw",codec.encode(PS_PAIR),
+      if(!verifyingKey)verifyingKey=await crypto.subtle.importKey("raw",codec.encode(RQ_PAIR),
         {name:"HMAC",hash:"SHA-256"},false,["verify"]);
       if(!await crypto.subtle.verify("HMAC",verifyingKey,bytesFromHex(data.proof),codec.encode(port+"/"+nonce)))return null;
       return {base,port};
@@ -3945,12 +3946,12 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
     const others=Array.from({length:8},(_,i)=>37842+i).filter(n=>n!==pairedPort);
     const list=(await Promise.all(others.map(n=>localHostAt(n,signal,620)))).filter(Boolean);
     if(signal?.aborted)throw new DOMException("Отменено","AbortError");
-    if(list.length!==1)throw Error("Не найдено активное окно с RepoQuill 1.5.0. Вернитесь в Cursor или полностью перезапустите его.");
+    if(list.length!==1)throw Error("Не найдено активное окно с RepoQuill 2.0.0. Вернитесь в Cursor или полностью перезапустите его.");
     pairedPort=list[0].port;
     return list[0];
   }
   function authHeaders() {
-    return {"Content-Type":"application/json","X-PromptSpark-Client":PS_PAIR};
+    return {"Content-Type":"application/json","X-RepoQuill-Client":RQ_PAIR};
   }
   async function readProject(draft,signal){
     const host=await pairedHost(signal);
@@ -3964,10 +3965,10 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
     if(result.reason==="inactive" || !document.hasFocus())throw Error("Окно Cursor сменилось. Попробуйте ещё раз.");
     return result;
   }
-  const PS_ENABLED="promptSparkRU.projectEnabled.v1";
-  const PS_RULES="promptSparkRU.projectAuto.v1";
+  const PS_ENABLED="repoquill.projectEnabled.v1";
+  const PS_RULES="repoquill.projectAuto.v1";
   function enabledForProjects(){
-    try{return localStorage.getItem(PS_ENABLED)!=="off";}catch{return false;}
+    try{return (localStorage.getItem(PS_ENABLED) ?? localStorage.getItem("promptSparkRU.projectEnabled.v1"))!=="off";}catch{return false;}
   }
   function remembered(){
     try {
@@ -4092,7 +4093,7 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
     });
   }
   async function pickProject(draft,settings,review,signal){
-    if(!PS_CONNECTED || !enabledForProjects())return {};
+    if(!RQ_CONNECTED || !enabledForProjects())return {};
     const data=await readProject(draft,signal);
     if(signal.aborted)return null;
     if(data.reason){
@@ -4137,27 +4138,17 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
   }
 
 
-  const LOCAL_PROXY = "http://127.0.0.1:37842";
-
   function hasRequestTransport() { return typeof fetch === "function"; }
 
   async function requestJson({ upstreamUrl, method, headers, body, signal }) {
     const upstream = normalizeBaseUrl(upstreamUrl);
     let res;
     try {
-      let base=LOCAL_PROXY;
-      if (PS_CONNECTED) {
-        base=(await pairedHost(signal)).base;
-      } else {
-        const probe=await fetch(LOCAL_PROXY+"/health",{cache:"no-store",signal:AbortSignal.timeout(1800),redirect:"error",credentials:"omit"});
-        const info=await probe.json();
-        if(!probe.ok || info?.service!=="promptspark-ru" || ![SCRIPT_VERSION,"1.4.12-ru.1","1.4.13-ru.1"].includes(info.version))
-          throw Error("Проверьте версию RepoQuill.");
-      }
+      const {base}=await pairedHost(signal);
       if (signal?.aborted) throw new DOMException("Отменено", "AbortError");
       res = await fetch(base + "/proxy", {
         method: "POST",
-        headers: PS_CONNECTED?authHeaders():{"Content-Type":"application/json"},
+        headers: authHeaders(),
         redirect:"error",credentials:"omit",
         body: JSON.stringify({
           url: upstream, method: method || "POST", headers: headers || {},
@@ -4653,7 +4644,7 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
     return cpoEl("div", { className: "cpo-brand" }, [
       cpoBrandIcon(),
       cpoEl("span", { className: "cpo-brand-name", text: "RepoQuill" }),
-      cpoEl("span", { style: "font-size:12px;color:#686b72;letter-spacing:0;", text: "1.5.0" }),
+      cpoEl("span", { style: "font-size:12px;color:#686b72;letter-spacing:0;", text: "2.0.0" }),
     ]);
   }
 
@@ -4915,7 +4906,7 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
     promptHelp.appendChild(cpoHelpGlyph());
 
     const showCommand = cpoEl("input", { type:"checkbox", "data-cpo":"showCommand" });
-    showCommand.checked = localStorage.getItem("promptSparkRU.showCommand") === "1";
+    showCommand.checked = (localStorage.getItem("repoquill.showCommand") ?? localStorage.getItem("promptSparkRU.showCommand")) === "1";
     const commandToggle = cpoEl("label", {className:"cpo-ru-toggle"}, [
       showCommand, cpoEl("span", {text:"Показывать кнопку быстрой команды рядом с ✨"})
     ]);
@@ -5772,7 +5763,7 @@ author: RepoQuill contributors. Based on PromptSpark (MIT).
       if (!draftStyles.some((s) => s.id === activeId)) activeId = "structured";
       draftCommands = cloneCommands(draftCommands);
       if (!draftCommands.some((c) => c.id === activeCommandId)) activeCommandId = draftCommands[0].id;
-      localStorage.setItem("promptSparkRU.showCommand", showCommand.checked ? "1" : "0");
+      localStorage.setItem("repoquill.showCommand", showCommand.checked ? "1" : "0");
       localStorage.setItem(PS_ENABLED,projectToggle.checked?"on":"off");
       if(!projectToggle.checked)localStorage.removeItem(PS_RULES);
       checkKeySite();

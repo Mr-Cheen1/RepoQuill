@@ -247,7 +247,7 @@ async function collect(vs,ctx,draft,signal) {
   const id=projectId(root);
   // Only a compact description persists with the workspace. Rebuild on every click, including after edits.
   const profile={stack,areas};
-  const key="promptsparkRU.profile."+id;
+  const key="repoquill.profile."+id;
   try{
     if(JSON.stringify(ctx?.workspaceState?.get(key))!==JSON.stringify(profile))await ctx?.workspaceState?.update(key,profile);
   }catch{}

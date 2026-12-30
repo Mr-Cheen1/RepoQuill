@@ -7,8 +7,8 @@ const crypto = require("node:crypto");
 const {collect,isCurrent}=require("./project.cjs");
 const HOST = "127.0.0.1";
 let owner=null;
-const VERSION = "1.4.12-ru.1";
-const SERVICE = "promptspark-ru";
+const VERSION = require("./package.json").version;
+const SERVICE = "repoquill";
 const ORIGINS = new Set(["vscode-file://vscode-app","cursor-file://cursor-app","cursor-file://vscode-app","vscode-file://cursor-app"]);
 const MAX = 4*1024*1024;
 let server=null;
@@ -58,16 +58,16 @@ async function handle(req,res) {
   res.setHeader("Vary","Origin");
   if (req.method==="OPTIONS") {
     res.writeHead(204,{"Access-Control-Allow-Methods":"GET,POST,OPTIONS",
-      "Access-Control-Allow-Headers":"Content-Type, X-PromptSpark-Client","Access-Control-Allow-Private-Network":"true","Access-Control-Max-Age":"600"});
+      "Access-Control-Allow-Headers":"Content-Type, X-RepoQuill-Client","Access-Control-Allow-Private-Network":"true","Access-Control-Max-Age":"600"});
     return res.end();
   }
   const nonce = /^\/health\?challenge=([a-f0-9]{32})$/.exec(req.url)?.[1];
   if(req.method==="GET" && (req.url==="/health" || nonce)){
-    const info={ok:true,service:SERVICE,version:VERSION,build:owner?.prior ? "1.4.14-ru.1" : "1.5.0",focused:!!isCurrent(owner?.vs)};
+    const info={ok:true,service:SERVICE,version:VERSION,build:VERSION,focused:!!isCurrent(owner?.vs)};
     if(owner?.key && nonce)info.proof=crypto.createHmac("sha256",owner.key).update(port+"/"+nonce).digest("hex");
     return send(res,200,info);
   }
-  const supplied = req.headers["x-promptspark-client"];
+  const supplied = req.headers["x-repoquill-client"];
   const valid = !!owner?.key && typeof supplied==="string" && /^[0-9a-f]{64}$/.test(supplied)
     && crypto.timingSafeEqual(Buffer.from(owner.key),Buffer.from(supplied));
   if(req.method==="POST" && req.url==="/context"){
@@ -94,7 +94,7 @@ async function handle(req,res) {
       } finally {session.collecting=false;}
     } catch {return fail(res,400,"Не удалось прочитать данные проекта.");}
   }
-  if(req.method==="POST" && req.url==="/proxy" && owner?.key && !valid)
+  if(req.method==="POST" && req.url==="/proxy" && (!valid || !isCurrent(owner.vs)))
     return fail(res,403,"Обновите окно RepoQuill.");
   if (req.method!=="POST" || req.url!=="/proxy") return fail(res,404,"Метод недоступен.");
   if (!/^application\/json(?:$|;)/i.test(req.headers["content-type"] || "")) return fail(res,415,"Требуется JSON.");

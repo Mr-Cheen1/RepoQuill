@@ -8,5 +8,6 @@ node_modules/
 *.bak
 *.vsix
 !downloads/RepoQuill-1.5.0.vsix
+!downloads/RepoQuill-2.0.0.vsix
 .DS_Store
 Thumbs.db
