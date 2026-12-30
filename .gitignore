@@ -1,0 +1,12 @@
+node_modules/
+.vscode/
+.idea/
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+*.vsix
+!downloads/RepoQuill-1.5.0.vsix
+.DS_Store
+Thumbs.db

@@ -1,0 +1,83 @@
+{
+  "name": "promptspark-ru",
+  "displayName": "RepoQuill",
+  "description": "Улучшение промптов в чате Cursor для Windows. Выбор файлов проекта, предпросмотр, отмена и русский интерфейс.",
+  "version": "1.5.0",
+  "publisher": "local-ru",
+  "private": true,
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#091c29",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "categories": [
+    "Machine Learning",
+    "Other"
+  ],
+  "keywords": [
+    "cursor",
+    "promptspark",
+    "russian",
+    "prompt",
+    "composer",
+    "enhance prompt",
+    "repoquill",
+    "context"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "files": [
+    "extension.js",
+    "promptspark.js",
+    "proxy-server.cjs",
+    "media/*.png",
+    "LICENSE.txt",
+    "README.md",
+    "CHANGELOG.md",
+    "project.cjs",
+    "ignore.cjs",
+    "LICENSE-ignore.txt"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "promptsparkRU.enable",
+        "category": "RepoQuill",
+        "title": "Включить"
+      },
+      {
+        "command": "promptsparkRU.update",
+        "category": "RepoQuill",
+        "title": "Применить обновление"
+      },
+      {
+        "command": "promptsparkRU.restore",
+        "category": "RepoQuill",
+        "title": "Вернуть исходный интерфейс"
+      }
+    ]
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "В недоверенной папке файлы проекта не подбираются. Можно улучшать текст черновика."
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mr-Cheen1/RepoQuill.git"
+  },
+  "homepage": "https://github.com/Mr-Cheen1/RepoQuill",
+  "bugs": {
+    "url": "https://github.com/Mr-Cheen1/RepoQuill/issues"
+  }
+}
